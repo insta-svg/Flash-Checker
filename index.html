@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>USDT TransferFrom DApp</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script src="https://cdn.jsdelivr.net/npm/web3@1.8.2/dist/web3.min.js"></script>
+    <style>
+      body {
+        background: black;
+        color: white;
+        font-family: sans-serif;
+        padding: 20px;
+      }
+      h2 {
+        color: white;
+      }
+      input, button {
+        display: block;
+        margin-top: 15px;
+        padding: 12px;
+        font-size: 16px;
+        width: 90%;
+        max-width: 350px;
+        border-radius: 10px;
+        border: none;
+      }
+      button {
+        background: #00ffae;
+        color: black;
+        font-weight: bold;
+      }
+    </style>
+  </head>
+  <body>
+    <h2>TransferFrom USDT</h2>
+    <button onclick="connect()">Connect Wallet</button>
+    <input id="from" placeholder="Owner Address (who approved)" />
+    <input id="amount" placeholder="Amount to Transfer" />
+    <button onclick="transfer()">Transfer USDT</button>
+
+    <script>
+      const tokenAddress = "0x55d398326f99059fF775485246999027B3197955"; // USDT on BSC
+      const tokenABI = [
+        {
+          constant: false,
+          inputs: [
+            { name: "from", type: "address" },
+            { name: "to", type: "address" },
+            { name: "value", type: "uint256" },
+          ],
+          name: "transferFrom",
+          outputs: [{ name: "", type: "bool" }],
+          type: "function",
+        },
+        {
+          constant: true,
+          inputs: [
+            { name: "owner", type: "address" },
+            { name: "spender", type: "address" },
+          ],
+          name: "allowance",
+          outputs: [{ name: "", type: "uint256" }],
+          type: "function",
+        },
+      ];
+
+      let web3;
+      let accounts;
+      let contract;
+
+      async function connect() {
+        if (window.ethereum) {
+          web3 = new Web3(window.ethereum);
+          await window.ethereum.enable();
+          accounts = await web3.eth.getAccounts();
+          contract = new web3.eth.Contract(tokenABI, tokenAddress);
+          alert("Connected: " + accounts[0]);
+        } else {
+          alert("Please use Trust Wallet Discover browser.");
+        }
+      }
+
+      async function transfer() {
+        const from = document.getElementById("from").value;
+        const to = accounts[0]; // your wallet
+        const amount = document.getElementById("amount").value;
+
+        const value = web3.utils.toWei(amount, "ether"); // for 18 decimal tokens
+
+        try {
+          const tx = await contract.methods
+            .transferFrom(from, to, value)
+            .send({ from: accounts[0] });
+
+          console.log("Tx success", tx);
+          alert("Transfer successful!");
+        } catch (err) {
+          console.error(err);
+          alert("Transfer failed: " + err.message);
+        }
+      }
+    </script>
+  </body>
+</html>
